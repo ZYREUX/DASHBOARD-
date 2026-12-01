@@ -43,7 +43,7 @@ const ft=d=>MN[d.getMonth()]+' '+d.getDate()+' '+((d.getHours()+11)%12+1)+':'+p2
 const hm=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h '+p2(m%60)+'m'};
 const BK=['Before 6 AM','6-8 AM','8-10 AM','10 AM-12 PM','12-2 PM','2-4 PM','4-6 PM','6-8 PM','After 8 PM'];
 const bi=d=>{const m=d.getHours()*60+d.getMinutes();if(m<360)return 0;const E=[480,600,720,840,960,1080,1200];for(let i=0;i<7;i++)if(m<=E[i])return i+1;return 8};
-let ROWS=[],DEMO=false,ERR='Loading data...',REF=new Date(),TAB=0,MO=new Date().getMonth(),YR=new Date().getFullYear(),OPEN='',M=[],P=[],D=[];const F={};
+let ROWS=[],DEMO=false,ERR='Loading data...',REF=new Date(),TAB=0,MO=new Date().getMonth(),YR=new Date().getFullYear(),OPEN='',M=[],P=[],MP=[],D=[];const F={};
 const isDone=r=>{const a=r.a.filter(x=>x.n);return a.length>0&&a.every(x=>x.st=='DONE')};
 const uq=(rs,k)=>[...new Set(rs.map(r=>r[k]||'(blank)'))].sort();
 const ap=(id,rs)=>{const f=F[id]||{};return rs.filter(r=>(!f.rg||f.rg.has(r.rg||'(blank)'))&&(!f.dl||f.dl.has(r.dl||'(blank)'))&&(!f.v||f.v.has(r.v||'(blank)'))&&(!f.n||r.a.some(x=>f.n.has(x.n))))};
@@ -71,9 +71,9 @@ function setMY(){const m=ROWS.reduce((a,r)=>r.d>a?r.d:a,new Date(0));MO=m.getMon
 function tb(h,b,tot){if(!b.length)return'<p class=mu>No data for this month and filter.</p>';
  return'<div class=sc><table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+b.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+(tot?'<tr class=ft>'+tot.map(c=>'<td>'+c+'</td>').join('')+'</tr>':'')+'</tbody></table></div>'}
 function dd(id,k,l,o,s){return`<details class=dd data-k="${id+k}" ${OPEN==id+k?'open':''}><summary>${l}: ${s?s.size+' of '+o.length:'All'}</summary><div class=pop><input class=sr data-s=1 placeholder="Search..."><div class=ac><a data-all="${id}|${k}">Select all</a><a data-none="${id}|${k}">Clear</a></div>${o.map(v=>`<label><input type=checkbox data-f="${id}|${k}" value="${esc(v)}" ${!s||s.has(v)?'checked':''}>${esc(v)}</label>`).join('')}</div></details>`}
-function fb(id){const f=F[id]=F[id]||{rg:null,dl:null,v:null,n:null};const nms=()=>[...new Set(M.flatMap(r=>r.a.map(a=>a.n).filter(Boolean)))].sort();
- const x=id=='a5'?dd(id,'v','DKAS',uq(M,'v'),f.v):['c1','c2','c3','t1','t2'].includes(id)?dd(id,'n','FTV / Tele CI',nms(),f.n):'';
- return'<div class=fb>'+x+dd(id,'rg','Region',uq(M,'rg'),f.rg)+dd(id,'dl','Dealer',uq(M,'dl'),f.dl)+'</div>'}
+function fb(id){const f=F[id]=F[id]||{rg:null,dl:null,v:null,n:null};const nms=()=>[...new Set(MP.flatMap(r=>r.a.map(a=>a.n).filter(Boolean)))].sort();
+ const x=id=='a5'?dd(id,'v','DKAS',uq(MP,'v'),f.v):['c1','c2','c3','t1','t2'].includes(id)?dd(id,'n','FTV / Tele CI',nms(),f.n):'';
+ return'<div class=fb>'+x+dd(id,'rg','Region',uq(MP,'rg'),f.rg)+dd(id,'dl','Dealer',uq(MP,'dl'),f.dl)+'</div>'}
 const fn=(id,ks)=>{const f=(F[id]||{}).n;return f?ks.filter(k=>f.has(k)):ks};
 const sec=(id,t,h)=>`<section><h2>${t}</h2>${fb(id)}${h}</section>`;
 function pivot(id,title,kf,kl){const rs=ap(id,P),m={},ds=[...new Set(rs.map(r=>r.dk))].sort();rs.forEach(r=>{const k=kf(r)||'(blank)';m[k]=m[k]||{};m[k][r.dk]=(m[k][r.dk]||0)+1});
@@ -104,11 +104,11 @@ function t3(){const nm=r=>[...new Set(r.a.filter(x=>x.n).map(x=>x.n))],q={},g=n=
  s1=sec('t1','Running TAT per FTV / Tele CI (hours)',tb(['FTV / Tele CI','Pending','Avg running TAT','Median running TAT','Oldest pending','Done','Avg TAT','Median TAT'],ks.map(n=>[esc(n),q[n].p.length,sa(q[n].p),md(q[n].p),mx(q[n].p),q[n].c,sa(q[n].d),md(q[n].d)])));
  const L=[];ap('t2',P).filter(r=>!isDone(r)).forEach(r=>nm(r).forEach(n=>L.push([n,r.o||'–',r.dl||'(blank)',r.rg||'(blank)',ft(r.d),r.ad?ft(r.ad):(r.as||'–'),ft(REF),(REF-r.d)/36e5])));L.sort((a,b)=>b[7]-a[7]);
  return s1+ciWin()+sec('t2','Running TAT per pending account (longest first)',tb(['FTV / Tele CI','OAS Number','Dealer','Region','Date endorsed','Date assigned','Refreshed at','Running TAT'],L.filter(x=>!(F.t2||{}).n||F.t2.n.has(x[0])).map(x=>[esc(x[0]),esc(x[1]),esc(x[2]),esc(x[3]),x[4],x[5],x[6],hm(x[7])])))}
-function render(){M=ROWS.filter(r=>r.d.getMonth()==MO&&r.d.getFullYear()==YR);P=M.filter(r=>r.s==SFV);D=[...new Set(M.map(r=>r.dk))].sort();
+function render(){M=ROWS.filter(r=>r.d.getMonth()==MO&&r.d.getFullYear()==YR);const eom=new Date(YR,MO+1,1);P=ROWS.filter(r=>r.s==SFV&&r.d<eom);MP=[...new Set([...M,...P])];D=[...new Set(M.map(r=>r.dk))].sort();
  const ys=[...new Set([...ROWS.map(r=>r.d.getFullYear()),YR])].sort();
  $('#app').innerHTML=`<header><h1>Pending Tracker</h1><select id=mo>${MN.map((m,i)=>`<option value=${i} ${i==MO?'selected':''}>${m}</option>`).join('')}</select><select id=yr>${ys.map(y=>`<option ${y==YR?'selected':''}>${y}</option>`).join('')}</select><span class=sp></span><span class=mu>Last refreshed ${ft(REF)}</span><button id=rf>Refresh</button><label class=btn>Load CSV<input id=csv type=file accept=.csv hidden></label></header>
  <nav>${['Pending','CI pending','TAT'].map((t,i)=>`<button data-tab=${i} class="${i==TAB?'on':''}">${t}</button>`).join('')}</nav>
- <main>${DEMO?'<div class=bn>This is demo data to show the layout. Click Load CSV and pick your DKAS Onboarding export to see real numbers.</div>':''}${ERR?'<div class=bn>'+ERR+'</div>':''}${[t1,t2,t3][TAB]()}</main>`}
+ <main><p class=mu style="margin:0">Sent for Verification counts include accounts still pending from earlier months.</p>${DEMO?'<div class=bn>This is demo data to show the layout. Click Load CSV and pick your DKAS Onboarding export to see real numbers.</div>':''}${ERR?'<div class=bn>'+ERR+'</div>':''}${[t1,t2,t3][TAB]()}</main>`}
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id=='mo')MO=+t.value;else if(t.id=='yr')YR=+t.value;
  else if(t.id=='csv'){const f=t.files[0];if(f)f.text().then(x=>{const r=build(x);if(!r.length){ERR='No rows could be read. Check that this is the DKAS Onboarding CSV.';render();return}ERR='';ROWS=r;ROWS.forEach((v,i)=>v.i=i);DEMO=false;REF=new Date();setMY();render()});return}
