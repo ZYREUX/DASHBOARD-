@@ -53,7 +53,7 @@ tr.tot td:first-child{background:var(--pn2)}
 .msg{color:var(--wn);margin-top:10px}
 .empty{padding:60px;text-align:center;color:var(--mu);font-size:1.2rem}
 </style></head><body>
-<header><h1>DUAL SCORE <span>PERFORMANCE</span></h1><div class="sub">v30 · Dec</div></header>
+<header><h1>DUAL SCORE <span>PERFORMANCE</span></h1><div class="sub">v32 · Dec</div></header>
 <main>
 <details id="src" open><summary>Load data</summary><div class="box">
 <div class="sub">Isang link kada linya, may buwan sa unahan: <b>JANUARY 2026 | link</b>. Ang buong laman ng tab ang binibilang sa buwan na iyon. Pwede ring mag-upload ng CSV file (DATE ENDORSED ang gagamitin).</div>
@@ -211,17 +211,23 @@ function renderInner(){if(!ROWS.length)return;MS={};Object.values(CH).forEach(c=
  const U=ROWS.filter(uf),A=U.filter(r=>!F.m||r.mo===F.m),Z=A.filter(zf),zl=F.zone==='ALL'?'All zones':F.zone;
  const months=uniq(ROWS.filter(r=>r.yr===F.y).map(r=>r.mo).concat(ROWS.filter(r=>r.rel&&r.ry===F.y).map(r=>r.rm))).sort((a,b)=>a-b),years=uniq(ROWS.map(r=>r.yr)).sort((a,b)=>b-a);
  const opt=(vals,cur,lab)=>vals.map(v=>`<option value="${esc(v)}" ${String(v)===String(cur)?'selected':''}>${esc(lab?lab(v):v)}</option>`).join('');
- const lst=SRCINFO.length?`<div class="sub" style="margin:-8px 0 14px;line-height:1.8">${SRCINFO.map(x=>x.err?`<span style="color:#f27d7a">✗ ${esc(x.l)}: ${esc(x.err)}</span>`:`<span>✓ ${esc(x.l)}: ${x.n.toLocaleString()}</span>`).join(' · ')}${SRCINFO.some(x=>x.err)?' <button onclick="loadAll()" style="margin-left:10px;padding:4px 12px;font-size:.9rem">I-load ulit</button>':''}</div>`:'';const emo=uniq(ROWS.filter(r=>r.yr===F.y).map(r=>r.mo)).sort((a,b)=>a-b),found=emo.map(m=>MN[m-1].slice(0,3)+' '+ROWS.filter(r=>r.yr===F.y&&r.mo===m).length).join(' · ')||'wala';const mn=F.m?MN[F.m-1]+' '+F.y:'buong '+F.y;const note=!A.length?`<div class="msg" style="font-size:1.05rem;margin-bottom:12px">Walang rows para sa ${mn} sa nabasang data (Unit: ${F.unit}). Kung may data ka na niyan sa sheet, wala ito sa mga link na naka-load. I-check kung published ang tab nito at nasa Load data panel ang link. Ang nabasa lang para sa ${F.y}: ${found}.</div>`:(!Z.length&&F.zone!=='ALL'?`<div class="msg" style="font-size:1.05rem;margin-bottom:12px">May ${fn(A.length)} accounts sa ${mn}, pero walang ${F.zone} sa kanila (baka blangko pa ang DUAL). Palitan ang ZONE (details) sa taas ng ALL ZONES para makita ang lahat.</div>`:'');
+ const lst=SRCINFO.length?`<div class="sub" style="margin:-8px 0 14px;line-height:1.8">${SRCINFO.map(x=>x.err?`<span style="color:#f27d7a">✗ ${esc(x.l)}: ${esc(x.err)}</span>`:`<span>✓ ${esc(x.l)}: ${x.n.toLocaleString()}</span>`).join(' · ')}${SRCINFO.some(x=>x.err)?' <button onclick="loadAll()" style="margin-left:10px;padding:4px 12px;font-size:.9rem">I-load ulit</button>':''}</div>`:'';const emo=uniq(ROWS.filter(r=>r.yr===F.y).map(r=>r.mo)).sort((a,b)=>a-b),found=emo.map(m=>MN[m-1].slice(0,3)+' '+ROWS.filter(r=>r.yr===F.y&&r.mo===m).length).join(' · ')||'wala';const mn=F.m?MN[F.m-1]+' '+F.y:'buong '+F.y;const note=!A.length?`<div class="msg" style="font-size:1.05rem;margin-bottom:12px">Walang rows para sa ${mn} sa nabasang data (Unit: ${F.unit}). Kung may data ka na niyan sa sheet, wala ito sa mga link na naka-load. I-check kung published ang tab nito at nasa Load data panel ang link. Ang nabasa lang para sa ${F.y}: ${found}.</div>`:(!Z.length&&F.zone!=='ALL'?`<div class="msg" style="font-size:1.05rem;margin-bottom:12px">May ${fn(A.length)} accounts sa ${mn}, pero walang ${F.zone} sa kanila (baka blangko pa ang DUAL). Palitan ang DUAL SCORE sa taas ng ALL ZONES para makita ang lahat.</div>`:'');
  const noGeo=ROWS.every(r=>r.region==='(BLANK)');
  let h=(noGeo?'<div class="msg" style="font-size:1.05rem;margin-bottom:12px">Walang Region at Unit sa CSV. Mag-add ng Dealer mapping (DEALER, REGION, UNIT) sa Load data panel para lumabas ang per-region at per-unit breakdown.</div>':'')+`<div class="filters fbar"><label>YEAR<select data-f="y">${opt(years,F.y)}</select></label><label>MONTH<select data-f="m"><option value="0" ${F.m?'':'selected'}>ALL MONTHS</option>${opt([1,2,3,4,5,6,7,8,9,10,11,12],F.m,m=>MN[m-1]+(emo.includes(m)?'':' (walang data)'))}</select></label>
  <label>UNIT<select data-f="unit">${opt(['ALL'].concat(uniq(ROWS.map(r=>r.unit)).filter(x=>x!=='(blank)').sort(nat)),F.unit,v=>v==='ALL'?'ALL UNITS':v)}</select></label>
- <label>ZONE (details)<select data-f="zone">${opt(['ALL'].concat(ZN),F.zone,v=>v==='ALL'?'ALL ZONES':v)}</select></label></div>
+ <label>DUAL SCORE<select data-f="zone">${opt(['ALL'].concat(ZN),F.zone,v=>v==='ALL'?'ALL ZONES':v)}</select></label></div>
  <div class="sub" style="margin:-6px 0 14px">Data: ${RAW.length.toLocaleString()} rows · ${F.y}: ${emo.map(m=>MN[m-1].slice(0,3)+' '+ROWS.filter(r=>r.yr===F.y&&r.mo===m).length).join(' · ')}${SRC.length>1?` · ${SRC.length} links (${SRC.map(n=>n.toLocaleString()).join(' + ')} rows)`:''}${(()=>{const n=ROWS.filter(r=>r.yr===F.y&&r.unit==='(blank)').length;return n?` · ${n.toLocaleString()} rows walang Unit`:''})()}${DROP?` · ${DROP} rows walang nabasang date (halimbawa: ${DROPS.map(x=>'"'+esc(x)+'"').join(', ')})`:''}</div>${lst}${note}
  <div class="tabs">${[['m',(F.m?MN[F.m-1]:'ALL MONTHS')+' PERFORMANCE'],['t','TAT DASHBOARD'],['d','DUAL PERFORMANCE SUMMARY']].map(t=>`<div class="tab ${TAB===t[0]?'on':''}" data-t="${t[0]}">${t[1]}</div>`).join('')}</div>`;
+ const reasonPanel=()=>{const base=U.filter(zf).filter(r=>r.act===F.act);
+   const reasonTbl=(rs,o)=>{const rsn=REAS.map(x=>x.toUpperCase()),extra=uniq(rs.map(r=>r.reason)).filter(x=>x&&!rsn.includes(x)).sort(nat),tots=MN.map((_,i)=>rs.filter(r=>r.mo===i+1).length);
+    const rline=(nm,f)=>[nm].concat(MN.flatMap((_,i)=>{const c=rs.filter(r=>r.mo===i+1&&f(r)).length;return[fn(c),pct(c,tots[i])]}));
+    return sc(tbl(['REASON'].concat(MN.flatMap(m=>[m.slice(0,3),'%'])),rsn.concat(extra).map(x=>rline(REAS.find(q=>q.toUpperCase()===x)||x,r=>r.reason===x)),rline('GRAND TOTAL',()=>true)))};
+   return pn('REASON FOR ACTIVITY',`<div class="filters" style="margin-bottom:10px"><label>ACTIVITY<select data-f="act">${opt(['FIELD CI','TELE CI','DKAS REVIEW'],F.act)}</select></label></div>`+mselBox('rs','rr',base,r=>r.region,'Select Region',reasonTbl,{order:REG}))};
  if(TAB==='m'){
   const zc=ZN.map(z=>{const n=A.filter(r=>r.zone===z).length;return`<div class="card"><div class="t">${z.toUpperCase()}</div><b>${pct(n,A.length)}</b><div class="s">${fn(n)} accts</div></div>`}).join('');
   h+=`<div class="cards"><div class="card big"><div class="t">TOTAL ENDORSEMENT (OVERALL)</div><b>${fn(A.length)}</b></div>${zc}</div>
   <div class="grid">${pn('STATUS DISTRIBUTION PER DUAL',dist(A,r=>r.zone,ZN,'DUAL','c1',ZC),'all zones')}${pn('STATUS DISTRIBUTION PER ACTIVITY',dist(Z,r=>r.act,ACTS,'ACTIVITY','c2'),zl)}</div>
+  ${reasonPanel()}
   ${pn('STATUS BREAKDOWN PER DUAL',bk(A,'DUAL',r=>r.zone,ZN),'all zones')}${pn('STATUS BREAKDOWN PER REGION',bk(Z,'REGION',r=>r.region,REG),zl)}
   ${pn('STATUS BREAKDOWN PER DEALER',mselBox('rg','rg',Z,r=>r.region,'Select Region',null,{order:REG})+mselBox('dl','dl',Z,r=>r.dealer,'Select dealers',(rs,o)=>bk(rs,'DEALER',r=>r.dealer,o),{dep:'rg',pre:rows=>SEL.rg.size?rows.filter(r=>SEL.rg.has(r.region)):rows}),zl)}${pn('STATUS BREAKDOWN PER DKAS',mselBox('dk','dk',Z,r=>r.dkas,'Select DKAS',(rs,o)=>bk(rs,'DKAS',r=>r.dkas,o)),zl)}`}
  if(TAB==='t'){const s=stat(Z,T);
@@ -237,7 +243,7 @@ function renderInner(){if(!ROWS.length)return;MS={};Object.values(CH).forEach(c=
   <div class="filters" style="margin-bottom:12px"><label>GRAPHS SHOW<select data-f="tm"><option value="avg" ${F.tm==='avg'?'selected':''}>AVE TAT (HRS)</option><option value="pct" ${F.tm==='pct'?'selected':''}>% WITHIN ${T} HRS</option></select></label></div>
   <div class="grid">${pn('TAT PER REGION',tchart(Z,r=>r.region,REG,'c1',T,true),zl)}${pn('TAT PER STATUS',tchart(Z,r=>r.st,ST,'c2',T),zl)}
   ${pn('TAT PER DUAL',tchart(A,r=>r.zone,ZN,'c3',T),'all zones')}${pn('TAT PER ACTIVITY',tchart(Z,r=>r.act,ACTS,'c4',T),zl)}</div>
-  ${pn('TAT PERFORMANCE',tatRM(),zl+' · JAN hanggang DEC ng '+F.y+' · within '+T+' hours kada Region · sumusunod sa Year, Unit at Zone filter')}
+  ${pn('TAT PERFORMANCE',tatRM())}
   ${pn('TAT DETAIL PER DKAS',mselBox('tk','dk',Z,r=>r.dkas,'Select DKAS',(rs,o)=>tt(rs,'NAME OF DKAS',r=>r.dkas,o,T)),zl)}
   ${pn('TVS TAT SUMMARY (DONE ONLY)',(MAP.tvsw||MAP.tvsh||MAP.tvsb)?sc(tbl(['TVS TYPE','NO. OF ACCTS (DONE)','% OF ENDORSEMENT','AVE TAT (HRS)','MEDIAN TAT (HRS)'],[['TVS WORK','tw'],['TVS HOUSE','th'],['TVS BARANGAY','tb']].map(([nm,k])=>{const x=stat(Z.filter(r=>r[k]),T);return[nm,fn(x.tot),pct(x.tot,Z.length),h2(x.avg),h2(x.med)]}))):'<div class="msg">Walang TVS WORK / TVS HOUSE / TVS BARANGAY column na nabasa. I-check ang Column mapping sa Load data panel.</div>',zl)}
   ${pn('TAT DETAIL PER REGION',tt(Z,'REGION',r=>r.region,REG,T),zl)}`}
@@ -253,17 +259,18 @@ function renderInner(){if(!ROWS.length)return;MS={};Object.values(CH).forEach(c=
   const full=months.map((m,i)=>i).filter(i=>E[i]>0&&months[i]!==pm);
   const S3=[['Total endorsement',E,'#5aa9e6'],['NOLA',N,'#52d890'],['Releases',Rr,'#f4bf63']];
   queue.push(()=>ch('c1','line',ML,S3.map(([l,d,c])=>({l,d,c})),false,{tip:c=>{const i=c.dataIndex,k=c.datasetIndex;if(k===0)return`Total endorsement: ${fn(E[i])}`;if(k===1)return`NOLA: ${fn(N[i])} (${pct(N[i],E[i])} of endorsement)`;if(k===2)return`Releases: ${fn(Rr[i])} (${pct(Rr[i],N[i])} of NOLA)`;return c.dataset.label}}));
-  h+=pn('TOTAL ENDORSEMENT, NOLA AND RELEASES TREND',cv('c1'),zl+' · hover para sa numbers at %');
+  h+=pn('TOTAL ENDORSEMENT, NOLA AND RELEASES TREND',cv('c1'));
   const Q=[1,2,3,4].map(q=>{const ix=full.filter(i=>Math.ceil(months[i]/3)===q),f=a=>ix.reduce((p,i)=>p+a[i],0)/ix.length;return ix.length?{q,k:ix.length,e:f(E),nn:f(N),r:f(Rr)}:null}).filter(Boolean);
   if(Q.length){queue.push(()=>ch('c2','bar',Q.map(x=>'Q'+x.q),[{l:'Avg endorsement / month',d:Q.map(x=>+x.e.toFixed(1)),c:'#5aa9e6'},{l:'Avg NOLA / month',d:Q.map(x=>+x.nn.toFixed(1)),c:'#52d890'},{l:'Avg releases / month',d:Q.map(x=>+x.r.toFixed(1)),c:'#f4bf63'}],false,{tip:c=>{const x=Q[c.dataIndex];return`${c.dataset.label}: ${fn(c.parsed.y)} (${x.k} buwan sa Q${x.q})`}}));
-   h+=pn('AVERAGE PER QUARTER',cv('c2')+sc(tbl(['QUARTER','MONTHS COUNTED','AVE ENDORSEMENT / MONTH','AVE NOLA / MONTH','NOLA % (OVER ENDO)','AVE RELEASES / MONTH','RELEASES % (OVER NOLA)'],Q.map(x=>['Q'+x.q,x.k,fn(x.e),fn(x.nn),pct(x.nn,x.e),fn(x.r),pct(x.r,x.nn)])))+(pm&&months.includes(pm)?`<div class="sub" style="margin-top:8px">${MN[pm-1]} ay on-going pa, kaya hindi kasama sa average.</div>`:''),zl+' · average ng buong buwan')}
+   h+=pn('AVERAGE PER QUARTER',cv('c2')+sc(tbl(['QUARTER','MONTHS COUNTED','AVE ENDORSEMENT / MONTH','AVE NOLA / MONTH','NOLA % (OVER ENDO)','AVE RELEASES / MONTH','RELEASES % (OVER NOLA)'],Q.map(x=>['Q'+x.q,x.k,fn(x.e),fn(x.nn),pct(x.nn,x.e),fn(x.r),pct(x.r,x.nn)])))+(pm&&months.includes(pm)?`<div class="sub" style="margin-top:8px">${MN[pm-1]} ay on-going pa, kaya hindi kasama sa average.</div>`:''))}
   const gm=m=>G.filter(r=>r.mo===m);
   const ALLS=U.filter(zf);
   const stReg=(rs,all)=>{const gN=grp(rs,r=>r.region),gD=grp(all,r=>r.region),ks=REG.concat([...gD.keys()].filter(k=>!REG.includes(k)).sort(blankLast)),cnt=(x,m)=>x.filter(r=>r.mo===m).length;
    const line=(nm,N,D)=>[esc(nm),fn(N.length),pct(N.length,D.length)].concat(MN.flatMap((_,i)=>{const d=cnt(D,i+1);return d?[fn(cnt(N,i+1)),pct(cnt(N,i+1),d)]:['','']}));
    return sc(tbl(['REGION','TOTAL','%'].concat(MN.flatMap(m=>[m.slice(0,3),'%'])),ks.map(k=>line(k,gN.get(k)||[],gD.get(k)||[])),line('TOTAL',rs,all)))};
   h+=pn('GREEN ZONE PERFORMANCE',sc(tbl(['MONTH'].concat(ST.flatMap(s=>[s,'%']),['TOTAL']),MN.map((nm,i)=>{const x=gm(i+1);return[nm].concat(ST.flatMap(s=>{const c=x.filter(r=>r.st===s).length;return[fn(c),pct(c,x.length)]}),[fn(x.length)])}))),'no. of accts and % by month')
-  +pn('STATUS PER REGION PER MONTH',mselBox('sr','sr',ALLS,r=>r.st,'Select Status',rs=>stReg(rs,ALLS),{order:ST}),zl+' · napiling status ÷ kabuuang endorsement ng Region sa buwan · sumusunod sa Unit at Zone filter')
+  +pn('STATUS PERFORMANCE',sc(tbl(['MONTH'].concat(ST.flatMap(s=>[s,'%']),['TOTAL']),MN.map((nm,i)=>{const x=ALLS.filter(r=>r.mo===i+1);return[nm].concat(ST.flatMap(s=>{const c=x.filter(r=>r.st===s).length;return[fn(c),pct(c,x.length)]}),[fn(x.length)])}))))
+  +pn('STATUS PER REGION PER MONTH',mselBox('sr','sr',ALLS,r=>r.st,'Select Status',rs=>stReg(rs,ALLS),{order:ST}))
   +pn('GREEN ZONE RELEASES',sc(tbl(['MONTH','TOTAL GREEN ZONE ENDORSEMENT','TOTAL NOLA','NOLA % (OVER ENDO)','RELEASES (YES)','RELEASES % (OVER NOLA)','AMOUNT','FAR 1','FAR 1 %'],MN.map((nm,i)=>{const x=gm(i+1),R=RR.filter(r=>r.zone==='Green Zone'&&r.rm===i+1),f=R.filter(r=>r.far).length,N=n(x),hf=ROWS.some(r=>r.far);return[nm,fn(x.length),fn(N),pct(N,x.length),fn(R.length),pct(R.length,N),money(R.reduce((p,r)=>p+r.amt,0)),hf?fn(f):'–',hf?pct(f,R.length):'–']}))),'releases counted by RELEASED MONTH');
   const GR=RR.filter(zf),dnames=uniq(GR.map(r=>r.dealer)).sort(blankLast),hasFar=ROWS.some(r=>r.far);
   const farTbl=(rs,o)=>{const pres=new Set(rs.map(r=>r.dealer)),{g,ks}=keys(rs,r=>r.dealer,(o||dnames).filter(d=>pres.has(d)));
@@ -271,7 +278,7 @@ function renderInner(){if(!ROWS.length)return;MS={};Object.values(CH).forEach(c=
    const line=(nm,x)=>{const f=x.filter(r=>r.far).length;return[esc(nm)].concat(MN.flatMap((_,i)=>cell(x,i+1)),[fn(x.length),hasFar?fn(f):'–',hasFar?pct(f,x.length):'–'])};
    return sc(tbl(['DEALER'].concat(MN.flatMap(m=>[m.slice(0,3)+' RELEASES','FAR 1','%']),['TOTAL RELEASES','TOTAL FAR 1','%']),ks.map(k=>line(k,g.get(k)||[])),line('TOTAL',rs)))};
   const pre2=(sr,ss)=>rows=>rows.filter(r=>(!SEL[sr].size||SEL[sr].has(r.region))&&(!SEL[ss].size||SEL[ss].has(r.sch)));
-  h+=pn('FAR 1 MONITORING PER DEALER',mselBox('fr','fr',GR,r=>r.region,'Select Region',null,{order:REG})+mselBox('fs','fs',GR,r=>r.sch,'Select Product Scheme',null)+mselBox('fd','fd',GR,r=>r.dealer,'Select dealers',farTbl,{dep:['fr','fs'],order:dnames,pre:pre2('fr','fs')}),zl+' · FAR 1 over total releases (by released month) · sumusunod sa Unit at Zone filter');
+  h+=pn('FAR 1 MONITORING PER DEALER',mselBox('fr','fr',GR,r=>r.region,'Select Region',null,{order:REG})+mselBox('fs','fs',GR,r=>r.sch,'Select Product Scheme',null)+mselBox('fd','fd',GR,r=>r.dealer,'Select dealers',farTbl,{dep:['fr','fs'],order:dnames,pre:pre2('fr','fs')}));
   const f1=v=>v==null?'–':v.toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1});
   const actM=emo.filter(m=>m!==pm),WIN=[3,6,9,12].map(N=>({N,ms:actM.filter(m=>m<=N)}));
   const avgTbl=(rs,o)=>{const pres=new Set(rs.map(r=>r.dealer)),{g,ks}=keys(rs,r=>r.dealer,(o||dnames).filter(d=>pres.has(d)));
@@ -279,24 +286,20 @@ function renderInner(){if(!ROWS.length)return;MS={};Object.values(CH).forEach(c=
    const line=(nm,x)=>[esc(nm)].concat(cells(x));
    return sc(tbl(['DEALER'].concat(WIN.flatMap(w=>['AVE '+w.N+' MOS RELEASES','AVE '+w.N+' MOS FAR 1',w.N+' MOS FAR 1 %'])),ks.map(k=>line(k,g.get(k)||[])),line('TOTAL',rs)))};
   const winNote=`<div class="sub" style="margin-top:8px">${WIN.map(w=>w.N+' MOS = '+(w.ms.length?MN[w.ms[0]-1].slice(0,3)+'–'+MN[w.ms[w.ms.length-1]-1].slice(0,3)+' ('+w.ms.length+' buwan)':'wala pang data')).join(' · ')}. Average kada buwan = total na releases (o FAR 1) ÷ bilang ng buwan. Hindi kasama ang on-going na buwan. FAR 1 % = FAR 1 ÷ releases sa buong window.</div>`;
-  h+=pn('AVERAGE FAR 1 PER DEALER (3 / 6 / 9 / 12 MONTHS)',mselBox('ar','ar',GR,r=>r.region,'Select Region',null,{order:REG})+mselBox('ac','ac',GR,r=>r.sch,'Select Product Scheme',null)+mselBox('ad','ad',GR,r=>r.dealer,'Select dealers',avgTbl,{dep:['ar','ac'],order:dnames,pre:pre2('ar','ac')})+winNote,zl+' · average per buwan, base sa released month · sumusunod sa Unit at Zone filter');
+  h+=pn('AVERAGE FAR 1 PER DEALER (3 / 6 / 9 / 12 MONTHS)',mselBox('ar','ar',GR,r=>r.region,'Select Region',null,{order:REG})+mselBox('ac','ac',GR,r=>r.sch,'Select Product Scheme',null)+mselBox('ad','ad',GR,r=>r.dealer,'Select dealers',avgTbl,{dep:['ar','ac'],order:dnames,pre:pre2('ar','ac')})+winNote);
   const DR=U.filter(zf),dnamesD=uniq(DR.map(r=>r.dealer)).sort(blankLast);
   const declTbl=(rs,o)=>{const dec=rs.filter(r=>r.st==='DECLINE'),g=grp(dec,r=>r.sub),ks=[...g.keys()].sort((a,b)=>isB(a)-isB(b)||g.get(b).length-g.get(a).length||nat(a,b)),mT=MN.map((_,i)=>rs.filter(r=>r.mo===i+1).length);
    const line=(nm,x)=>[esc(nm),fn(x.length),pct(x.length,rs.length)].concat(MN.flatMap((_,i)=>{const c=x.filter(r=>r.mo===i+1).length;return c&&mT[i]?[fn(c),pct(c,mT[i])]:['','']}));
    const tr=['TOTAL DECLINE',fn(dec.length),pct(dec.length,rs.length)].concat(MN.flatMap((_,i)=>{const c=dec.filter(r=>r.mo===i+1).length;return mT[i]?[fn(c),pct(c,mT[i])]:['','']}));
    return sc(tbl(['SUB CLASSIFICATION','TOTAL','%'].concat(MN.flatMap(m=>[m.slice(0,3),'%'])),ks.map(k=>line(k,g.get(k))),tr))};
-  h+=pn('DECLINE REASONS PER MONTH',mselBox('dr','dr',DR,r=>r.region,'Select Region',null,{order:REG})+mselBox('dc','dc',DR,r=>r.sch,'Select Product Scheme',null)+mselBox('dd','dd',DR,r=>r.dealer,'Select dealers',declTbl,{dep:['dr','dc'],order:dnamesD,pre:pre2('dr','dc')}),zl+' · DECLINED APPLICATION lang · % over overall endorsement ng lahat ng status · sumusunod sa Unit at Zone filter');
+  h+=pn('DECLINE REASONS PER MONTH',mselBox('dr','dr',DR,r=>r.region,'Select Region',null,{order:REG})+mselBox('dc','dc',DR,r=>r.sch,'Select Product Scheme',null)+mselBox('dd','dd',DR,r=>r.dealer,'Select dealers',declTbl,{dep:['dr','dc'],order:dnamesD,pre:pre2('dr','dc')}));
   const nolaReg=(rs,o)=>{const{g,ks}=keys(rs,r=>r.region,o||REG);const line=(nm,x)=>[esc(nm),fn(n(x))].concat(MN.flatMap((_,i)=>{const mm=x.filter(r=>r.mo===i+1),c=n(mm);return[c?fn(c):'',mm.length?pct(c,mm.length):'']}));
    return sc(tbl(['REGION','TOTAL NOLA'].concat(MN.flatMap(m=>[m.slice(0,3)+' NOLA','%'])),ks.map(k=>line(k,g.get(k)||[])),line('TOTAL',rs)))};
-  h+=pn('NOLA PER REGION PER MONTH',mselBox('nr','nr',G,r=>r.region,'Select Region',nolaReg,{order:REG}),'Green Zone · no. of NOLA at % over endorsement ng Region sa buwan');
+  h+=pn('NOLA PER REGION PER MONTH',mselBox('nr','nr',ALLS,r=>r.region,'Select Region',nolaReg,{order:REG}));
   const nolaDkas=(rs,o)=>{const{g,ks}=keys(rs,r=>r.dkas,o);const line=(nm,x)=>[esc(nm),fn(n(x))].concat(MN.flatMap((_,i)=>{const mm=x.filter(r=>r.mo===i+1),c=n(mm);return[c?fn(c):'',mm.length?pct(c,mm.length):'']}));
    return sc(tbl(['DKAS','TOTAL NOLA'].concat(MN.flatMap(m=>[m.slice(0,3)+' NOLA','%'])),ks.map(k=>line(k,g.get(k)||[])),line('TOTAL',rs)))};
-  h+=pn('NOLA PER DKAS PER MONTH',mselBox('nk','dk',G,r=>r.dkas,'Select DKAS',nolaDkas),'Green Zone · no. of NOLA at % over endorsement ng DKAS sa buwan');
-  const ga=G.filter(r=>r.act===F.act);
-  const reasonTbl=(rs,o)=>{const rsn=REAS.map(x=>x.toUpperCase()),extra=uniq(rs.map(r=>r.reason)).filter(x=>x&&!rsn.includes(x)).sort(nat),tots=MN.map((_,i)=>rs.filter(r=>r.mo===i+1).length);
-   const rline=(nm,f)=>[nm].concat(MN.flatMap((_,i)=>{const c=rs.filter(r=>r.mo===i+1&&f(r)).length;return[fn(c),pct(c,tots[i])]}));
-   return sc(tbl(['REASON'].concat(MN.flatMap(m=>[m.slice(0,3),'%'])),rsn.concat(extra).map(x=>rline(REAS.find(q=>q.toUpperCase()===x)||x,r=>r.reason===x)),rline('GRAND TOTAL',()=>true)))};
-  h+=pn('REASON FOR ACTIVITY',`<div class="filters" style="margin-bottom:10px"><label>ACTIVITY<select data-f="act">${opt(['FIELD CI','TELE CI','DKAS REVIEW'],F.act)}</select></label></div>`+mselBox('rs','rr',ga,r=>r.region,'Select Region',reasonTbl,{order:REG}),'Green Zone')}
+  h+=pn('NOLA PER DKAS PER MONTH',mselBox('nk','dk',G,r=>r.dkas,'Select DKAS',nolaDkas),'Green Zone');
+}
  $('#app').innerHTML=h;queue.forEach(f=>{try{f()}catch(e){console.error(e)}});wireMS();
  document.querySelectorAll('[data-f]').forEach(e=>e.onchange=()=>{const k=e.dataset.f;if(k==='y'){F.y=+e.value;F.m=mx(ROWS.filter(r=>r.yr===F.y).map(r=>r.mo))}else F[k]=k==='m'?+e.value:e.value;render()});
  document.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{TAB=e.dataset.t;render()})}
