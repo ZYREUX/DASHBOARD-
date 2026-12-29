@@ -53,7 +53,7 @@ tr.tot td:first-child{background:var(--pn2)}
 .msg{color:var(--wn);margin-top:10px}
 .empty{padding:60px;text-align:center;color:var(--mu);font-size:1.2rem}
 </style></head><body>
-<header><h1>DUAL SCORE <span>PERFORMANCE</span></h1><div class="sub">v32 · Dec</div></header>
+<header><h1>DUAL SCORE <span>PERFORMANCE</span></h1><div class="sub">v33 · Dec</div></header>
 <main>
 <details id="src" open><summary>Load data</summary><div class="box">
 <div class="sub">Isang link kada linya, may buwan sa unahan: <b>JANUARY 2026 | link</b>. Ang buong laman ng tab ang binibilang sa buwan na iyon. Pwede ring mag-upload ng CSV file (DATE ENDORSED ang gagamitin).</div>
@@ -180,7 +180,7 @@ function tt(rs,label,kf,order,T,noTot){const{g,ks}=keys(rs,kf,order);
  const line=(n,x)=>{const s=stat(x,T);return[esc(n),fn(s.tot),fn(s.wi),pct(s.wi,s.n),fn(s.be),pct(s.be,s.n),h2(s.avg),h2(s.med)]};
  return sc(tbl([label,'TOTAL','WITHIN '+T+' HRS','% WITHIN','BEYOND '+T+' HRS','% BEYOND','AVE TAT (HRS)','MEDIAN TAT (HRS)'],ks.map(k=>line(k,g.get(k)||[])),noTot?null:line('TOTAL',rs)))}
 function tchart(rs,kf,order,id,T,horiz){if(!rs.length)return'<div class="empty" style="padding:30px">Walang data sa filter na ito.</div>';const{g,ks}=keys(rs,kf,order),pc=F.tm==='pct';
- queue.push(()=>ch(id,'bar',ks,[{l:pc?'% within '+T+' hrs':'Ave TAT (hrs)',d:ks.map(k=>{const x=stat(g.get(k)||[],T);if(pc)return x.n?+(x.wi/x.n*100).toFixed(1):null;return x.avg==null?null:+x.avg.toFixed(2)}),c:'#52d890'}],horiz));return cv(id)}
+ queue.push(()=>ch(id,'bar',ks,[{l:pc?'% within '+T+' hrs':'Ave TAT (hrs)',d:ks.map(k=>{const x=stat(g.get(k)||[],T);if(pc)return x.n?+(x.wi/x.n*100).toFixed(1):null;return x.avg==null?null:+x.avg.toFixed(2)}),c:'#52d890'}],horiz,{tip:c=>{const x=stat(g.get(ks[c.dataIndex])||[],T);return['Ave TAT: '+(x.avg==null?'–':x.avg.toFixed(2)+' hrs'),'Within '+T+' hrs: '+(x.n?pct(x.wi,x.n):'–')]}}));return cv(id)}
 let queue=[];
 function ch(id,type,labels,sets,horiz,x){const el=document.getElementById(id);if(!el)return;if(CH[id])CH[id].destroy();x=x||{};const dn=type==='doughnut',tot=dn?sets[0].d.reduce((a,b)=>a+(b||0),0):0,ax=horiz?'x':'y';
  try{CH[id]=new Chart(el,{type,data:{labels,datasets:sets.map(s=>({label:s.l,data:s.d,backgroundColor:s.c,borderColor:dn?'#14231e':s.c,borderWidth:2,tension:.25,fill:false,borderDash:s.dash?[7,6]:undefined,pointRadius:s.dash?0:(type==='line'?4:undefined),pointHoverRadius:s.dash?0:(type==='line'?8:undefined)}))},
